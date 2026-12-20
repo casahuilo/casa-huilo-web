@@ -59,6 +59,48 @@ function renderApp(content) {
   const { photos, services, rooms } = content;
   const videos = content.videos || [];
   const totalCount = String(photos.length).padStart(2, "0");
+  const galleryPageSize = 4;
+  const galleryItems = [
+    ...photos.map(
+      (photo) => `
+          <figure class="gallery-item">
+            <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt)}" loading="lazy" />
+            <figcaption>${escapeHtml(photo.caption)}</figcaption>
+          </figure>`
+    ),
+    ...videos.map((video) => {
+      const mediaHtml = video.fileUrl
+        ? `<video class="gallery-video-player" controls playsinline preload="metadata"${video.poster ? ` poster="${escapeHtml(video.poster)}"` : ""}>
+            <source src="${escapeHtml(video.fileUrl)}"${video.mimeType ? ` type="${escapeHtml(video.mimeType)}"` : ""} />
+            Tu navegador no soporta la reproducción de video.
+          </video>`
+        : `<div class="video-embed">
+            <iframe
+              src="${escapeHtml(video.embedUrl)}"
+              title="${escapeHtml(video.title || "Video de Casa Huilo")}"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>`;
+      return `
+          <figure class="gallery-item gallery-video">
+            ${mediaHtml}
+            ${video.title ? `<figcaption>${escapeHtml(video.title)}</figcaption>` : ""}
+          </figure>`;
+    }),
+  ];
+
+  if (videos.length === 0) {
+    galleryItems.push(`
+        <div class="video-placeholder">
+          <span class="video-icon" aria-hidden="true">▶</span>
+          <strong>Videos de Casa Huilo</strong>
+          <span>Espacio para agregar videos</span>
+        </div>`);
+  }
+
+  const galleryPageCount = Math.ceil(galleryItems.length / galleryPageSize);
 
   const emailItem = content.email
     ? `
@@ -240,47 +282,17 @@ function renderApp(content) {
         <span class="reference-tag">${videos.length > 0 ? "Fotos y videos del hostal" : "Fotos del hostal · videos por agregar"}</span>
       </div>
       <div class="gallery-grid">
-        ${photos
-          .map(
-            (photo) => `
-          <figure class="gallery-item">
-            <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt)}" loading="lazy" />
-            <figcaption>${escapeHtml(photo.caption)}</figcaption>
-          </figure>`
-          )
-          .join("")}
-        ${
-          videos.length > 0
-            ? videos
-                .map((video) => {
-                  const mediaHtml = video.fileUrl
-                    ? `<video class="gallery-video-player" controls playsinline preload="metadata"${video.poster ? ` poster="${escapeHtml(video.poster)}"` : ""}>
-                        <source src="${escapeHtml(video.fileUrl)}"${video.mimeType ? ` type="${escapeHtml(video.mimeType)}"` : ""} />
-                        Tu navegador no soporta la reproducción de video.
-                      </video>`
-                    : `<div class="video-embed">
-                        <iframe
-                          src="${escapeHtml(video.embedUrl)}"
-                          title="${escapeHtml(video.title || "Video de Casa Huilo")}"
-                          loading="lazy"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowfullscreen
-                        ></iframe>
-                      </div>`;
-                  return `
-          <figure class="gallery-item gallery-video">
-            ${mediaHtml}
-            ${video.title ? `<figcaption>${escapeHtml(video.title)}</figcaption>` : ""}
-          </figure>`;
-                })
-                .join("")
-            : `<div class="video-placeholder">
-          <span class="video-icon" aria-hidden="true">▶</span>
-          <strong>Videos de Casa Huilo</strong>
-          <span>Espacio para agregar videos</span>
-        </div>`
-        }
+        ${galleryItems.slice(0, galleryPageSize).join("")}
       </div>
+      ${
+        galleryPageCount > 1
+          ? `<nav class="gallery-pagination" aria-label="Paginación de galería">
+              <button class="gallery-page-button gallery-page-previous" type="button">Anterior</button>
+              <span class="gallery-page-status" aria-live="polite" aria-atomic="true">Página 1 de ${galleryPageCount}</span>
+              <button class="gallery-page-button gallery-page-next" type="button">Siguiente</button>
+            </nav>`
+          : ""
+      }
     </section>
   </main>
 
@@ -298,6 +310,34 @@ function renderApp(content) {
     <span>${escapeHtml(content.footerTagline)}</span>
   </footer>
 `;
+
+if (galleryPageCount > 1) {
+  const galleryGrid = document.querySelector(".gallery-grid");
+  const pageStatus = document.querySelector(".gallery-page-status");
+  const previousButton = document.querySelector(".gallery-page-previous");
+  const nextButton = document.querySelector(".gallery-page-next");
+  let currentGalleryPage = 0;
+
+  function updateGalleryPage() {
+    const start = currentGalleryPage * galleryPageSize;
+    galleryGrid.innerHTML = galleryItems
+      .slice(start, start + galleryPageSize)
+      .join("");
+    pageStatus.textContent = `Página ${currentGalleryPage + 1} de ${galleryPageCount}`;
+    previousButton.disabled = currentGalleryPage === 0;
+    nextButton.disabled = currentGalleryPage === galleryPageCount - 1;
+  }
+
+  previousButton.addEventListener("click", () => {
+    currentGalleryPage -= 1;
+    updateGalleryPage();
+  });
+  nextButton.addEventListener("click", () => {
+    currentGalleryPage += 1;
+    updateGalleryPage();
+  });
+  updateGalleryPage();
+}
 
   initCarousel({
     container: document.querySelector(".carousel"),

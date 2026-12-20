@@ -561,6 +561,39 @@ h2 {
   gap: 18px;
 }
 
+.gallery-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.gallery-page-button {
+  padding: 9px 16px;
+  border: 1px solid var(--green);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--green);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.gallery-page-button:hover:not(:disabled) {
+  background: var(--green);
+  color: white;
+}
+
+.gallery-page-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.gallery-page-status {
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .gallery-item,
 .video-placeholder {
   position: relative;
