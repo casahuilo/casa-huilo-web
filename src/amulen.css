@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap");
-
 :root {
   font-family: "DM Sans", sans-serif;
   color: #302925;
@@ -47,7 +45,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -96,7 +94,7 @@ a {
 
 .header-location {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .cafe-page {
@@ -134,7 +132,7 @@ a {
 .eyebrow {
   margin: 0 0 12px;
   color: var(--wine);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -163,7 +161,7 @@ h1 {
 .intro-text {
   margin-bottom: 28px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 17px;
 }
 
 .hours-card {
@@ -187,13 +185,13 @@ h1 {
 .hours-label {
   margin-bottom: 4px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .hours-time {
   margin-bottom: 0;
   color: var(--wine-dark);
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -201,7 +199,7 @@ h1 {
 .hours-time span {
   padding: 0 5px;
   color: var(--sand);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 400;
 }
 
@@ -210,6 +208,7 @@ h1 {
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   align-items: center;
   gap: 40px;
+  margin-top: 42px;
   padding: 38px;
   border: 1px solid rgb(48 41 37 / 12%);
   background: rgb(255 255 255 / 54%);
@@ -222,13 +221,13 @@ h2 {
 
 .location-copy > p:not(.eyebrow) {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.7;
 }
 
 .location-copy .map-note {
   margin-top: 18px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .map-actions {
@@ -240,13 +239,13 @@ h2 {
 
 .map-action {
   display: inline-flex;
-  min-height: 40px;
+  min-height: 42px;
   align-items: center;
   gap: 8px;
-  padding: 0 13px;
+  padding: 0 15px;
   border: 1px solid var(--wine);
   color: var(--wine);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   transition: background 160ms ease, transform 160ms ease;
 }
@@ -296,10 +295,10 @@ h2 {
 }
 
 .gallery-description {
-  max-width: 310px;
+  max-width: 340px;
   margin-bottom: 3px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.6;
 }
 
@@ -335,7 +334,7 @@ h2 {
   left: 24px;
   margin: 0;
   color: white;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -406,12 +405,8 @@ h2 {
 
 .cafe-carousel-count {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
-}
-
-.location-section {
-  margin-top: 42px;
 }
 
 .cafe-footer {
@@ -419,7 +414,7 @@ h2 {
   margin-top: 45px;
   border-top: 1px solid rgb(48 41 37 / 12%);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .cafe-footer a {
@@ -460,6 +455,7 @@ h2 {
 
   .location-section {
     gap: 22px;
+    margin-top: 32px;
     padding: 25px;
   }
 
@@ -497,10 +493,6 @@ h2 {
   .cafe-carousel-caption {
     bottom: 16px;
     left: 16px;
-  }
-
-  .location-section {
-    margin-top: 32px;
   }
 }
 

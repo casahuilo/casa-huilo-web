@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap");
-
 :root {
   font-family: "DM Sans", sans-serif;
   color: #23332d;
@@ -57,7 +55,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.07em;
 }
@@ -77,12 +75,11 @@ button {
   display: flex;
   gap: clamp(18px, 3vw, 38px);
   color: #59665d;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
-.site-nav a:hover,
-.text-link:hover {
+.site-nav a:hover {
   color: #c17b52;
 }
 
@@ -145,9 +142,9 @@ button {
 .eyebrow {
   margin: 0 0 8px;
   color: #748078;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -164,7 +161,7 @@ p {
 h1 {
   margin-bottom: 0;
   font-family: "Playfair Display", Georgia, serif;
-  font-size: clamp(27px, 4vw, 38px);
+  font-size: clamp(32px, 4.5vw, 46px);
   font-weight: 500;
   letter-spacing: -0.04em;
 }
@@ -202,18 +199,18 @@ h1 {
 h2 {
   margin-bottom: 0;
   font-family: "Playfair Display", Georgia, serif;
-  font-size: clamp(21px, 2.5vw, 29px);
+  font-size: clamp(24px, 2.8vw, 32px);
   font-weight: 500;
   letter-spacing: -0.03em;
 }
 
 .reference-tag {
   flex: 0 0 auto;
-  padding: 7px 9px;
+  padding: 7px 10px;
   border-radius: 2px;
   background: #e8eee8;
   color: #5d725f;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -233,9 +230,9 @@ h2 {
 
 .carousel-caption {
   margin: 0;
-  padding-top: 9px;
+  padding-top: 10px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -298,7 +295,7 @@ h2 {
 
 .carousel-count {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -316,9 +313,9 @@ h2 {
 }
 
 .panel-note {
-  margin-bottom: 13px;
+  margin-bottom: 14px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.6;
 }
 
@@ -339,13 +336,13 @@ h2 {
 
 .map-action {
   display: inline-flex;
-  min-height: 36px;
+  min-height: 40px;
   align-items: center;
   gap: 8px;
-  padding: 0 11px;
+  padding: 0 14px;
   border: 1px solid var(--green);
   color: var(--green);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   transition: background 160ms ease, color 160ms ease, transform 160ms ease;
 }
@@ -379,15 +376,15 @@ h2 {
 
 .primary-link {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 48px;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 0 19px;
+  padding: 0 22px;
   border-radius: 2px;
   background: var(--ink);
   color: white;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   transition: background 160ms ease, transform 160ms ease;
 }
@@ -410,9 +407,9 @@ h2 {
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  padding: 13px 0;
+  padding: 14px 0;
   border-top: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .info-list li span {
@@ -444,11 +441,8 @@ h2 {
   color: #c13584;
 }
 
-.info-list li strong {
-  color: #9b795a;
-  font-size: 10px;
-  font-weight: 600;
-  text-align: right;
+.email-icon {
+  color: var(--green);
 }
 
 .amenity-list {
@@ -462,13 +456,13 @@ h2 {
 
 .amenity-list li {
   display: flex;
-  min-height: 36px;
+  min-height: 40px;
   align-items: center;
   gap: 8px;
-  padding: 7px 9px;
+  padding: 8px 11px;
   border: 1px solid var(--line);
   color: #59665d;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .amenity-list li::before {
@@ -479,7 +473,7 @@ h2 {
 
 .room-tabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
   gap: 6px;
   margin-bottom: 16px;
   padding: 4px;
@@ -488,14 +482,14 @@ h2 {
 
 .room-tab {
   min-width: 0;
-  min-height: 40px;
-  padding: 7px 5px;
+  min-height: 42px;
+  padding: 8px 6px;
   border: 0;
   background: transparent;
   color: #59665d;
   cursor: pointer;
   font: inherit;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -520,7 +514,7 @@ h2 {
 .room-panel-title {
   margin: 0 0 8px;
   font-family: "Playfair Display", Georgia, serif;
-  font-size: 20px;
+  font-size: 23px;
   font-weight: 500;
   letter-spacing: -0.03em;
 }
@@ -528,7 +522,7 @@ h2 {
 .room-description {
   margin-bottom: 6px;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.6;
 }
@@ -536,13 +530,13 @@ h2 {
 .room-note {
   margin-bottom: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
 .contact-value {
   color: var(--green);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   text-align: right;
 }
@@ -587,10 +581,32 @@ h2 {
 }
 
 .gallery-item figcaption {
-  padding-top: 9px;
+  padding-top: 10px;
   color: var(--ink);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
+}
+
+.gallery-video-player {
+  display: block;
+  width: 100%;
+  max-height: 460px;
+  background: #1a2420;
+}
+
+.video-embed {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #1a2420;
+}
+
+.video-embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 .video-placeholder {
@@ -601,12 +617,12 @@ h2 {
   gap: 9px;
   border: 1px dashed #aab8ab;
   color: #66716b;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .video-placeholder strong {
   color: var(--ink);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .video-icon {
@@ -624,7 +640,7 @@ h2 {
   min-height: 62px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 @media (max-width: 760px) {
@@ -638,7 +654,7 @@ h2 {
 
   .site-nav {
     gap: 14px;
-    font-size: 10px;
+    font-size: 13px;
   }
 
   .page-switch {
@@ -680,11 +696,11 @@ h2 {
 
   .site-nav {
     gap: 10px;
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .brand {
-    font-size: 17px;
+    font-size: 18px;
   }
 
   .brand-logo {

@@ -1,24 +1,80 @@
 import "./style.css";
+import { initCarousel } from "./carousel.js";
+import { defaultCasaHuilo } from "./defaultContent.js";
+import {
+  escapeHtml,
+  fetchSingleton,
+  getCachedSingleton,
+  normalizePhotos,
+  normalizeVideos,
+  safeUrl,
+} from "./sanity.js";
 
-const photos = [
-  {
-    src: "/casa-huilo-hostal-1.png",
-    alt: "Vista frontal del hostal de madera rodeado de montañas y árboles",
-    caption: "Nuestro hostal en la naturaleza",
-  },
-  {
-    src: "/casa-huilo-hostal-2.png",
-    alt: "Habitación del hostal preparada con dos camas individuales",
-    caption: "Habitaciones acogedoras",
-  },
-  {
-    src: "/casa-huilo-hostal-3.png",
-    alt: "Vista lateral del hostal de madera junto al bosque",
-    caption: "Un lugar para descansar en Puerto Fuy",
-  },
-];
+function mergeCasaHuiloContent(remote) {
+  if (!remote) return defaultCasaHuilo;
 
-document.querySelector("#app").innerHTML = `
+  const services =
+    Array.isArray(remote.services) && remote.services.length > 0
+      ? remote.services.filter(Boolean)
+      : defaultCasaHuilo.services;
+
+  const rooms =
+    Array.isArray(remote.rooms) && remote.rooms.length > 0
+      ? remote.rooms
+          .filter((room) => room && (room.title || room.description))
+          .map((room, index) => ({
+            tabLabel: room.tabLabel || `Hab. ${index + 1}`,
+            title: room.title || `Habitación ${index + 1}`,
+            description: room.description || "",
+            note: room.note || "",
+          }))
+      : defaultCasaHuilo.rooms;
+
+  return {
+    eyebrow: remote.eyebrow || defaultCasaHuilo.eyebrow,
+    title: remote.title || defaultCasaHuilo.title,
+    carouselEyebrow: remote.carouselEyebrow || defaultCasaHuilo.carouselEyebrow,
+    carouselTitle: remote.carouselTitle || defaultCasaHuilo.carouselTitle,
+    photos: normalizePhotos(remote.photos, defaultCasaHuilo.photos, 1200),
+    videos: normalizeVideos(remote.videos),
+    locationNote: remote.locationNote || defaultCasaHuilo.locationNote,
+    googleMapsUrl: remote.googleMapsUrl || defaultCasaHuilo.googleMapsUrl,
+    wazeUrl: remote.wazeUrl || defaultCasaHuilo.wazeUrl,
+    servicesNote: remote.servicesNote || defaultCasaHuilo.servicesNote,
+    services,
+    rooms: rooms.length > 0 ? rooms : defaultCasaHuilo.rooms,
+    contactNote: remote.contactNote || defaultCasaHuilo.contactNote,
+    whatsappNumber: remote.whatsappNumber || defaultCasaHuilo.whatsappNumber,
+    whatsappLink: remote.whatsappLink || defaultCasaHuilo.whatsappLink,
+    instagramHandle: remote.instagramHandle || defaultCasaHuilo.instagramHandle,
+    instagramUrl: remote.instagramUrl || defaultCasaHuilo.instagramUrl,
+    email: remote.email || defaultCasaHuilo.email,
+    galleryEyebrow: remote.galleryEyebrow || defaultCasaHuilo.galleryEyebrow,
+    galleryTitle: remote.galleryTitle || defaultCasaHuilo.galleryTitle,
+    footerTagline: remote.footerTagline || defaultCasaHuilo.footerTagline,
+  };
+}
+
+function renderApp(content) {
+  const { photos, services, rooms } = content;
+  const videos = content.videos || [];
+  const totalCount = String(photos.length).padStart(2, "0");
+
+  const emailItem = content.email
+    ? `
+          <li>
+            <span>
+              <svg class="contact-icon email-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" />
+                <path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+              </svg>
+              Correo
+            </span>
+            <a class="contact-value" href="mailto:${escapeHtml(content.email)}">${escapeHtml(content.email)}</a>
+          </li>`
+    : "";
+
+  document.querySelector("#app").innerHTML = `
   <header class="site-header">
     <a class="brand" href="#" aria-label="Casa Huilo, inicio">
       <img class="brand-logo" src="/logo-casa-huilo.jpg" alt="" />
@@ -34,33 +90,38 @@ document.querySelector("#app").innerHTML = `
   <main class="page-shell">
     <section class="layout-grid" aria-label="Información de Casa Huilo">
       <div class="property-title">
-        <p class="eyebrow">Tranquilidad, respeto y conexíon con la naturaleza.</p>
-        <h1>Casa Huilo</h1>
+        <p class="eyebrow">${escapeHtml(content.eyebrow)}</p>
+        <h1>${escapeHtml(content.title)}</h1>
       </div>
 
       <section class="panel carousel-panel" aria-labelledby="photos-title">
         <div class="panel-heading">
           <div>
-            <p class="eyebrow">Conócenos</p>
-            <h2 id="photos-title">Un vistazo a Casa Huilo</h2>
+            <p class="eyebrow">${escapeHtml(content.carouselEyebrow)}</p>
+            <h2 id="photos-title">${escapeHtml(content.carouselTitle)}</h2>
           </div>
           <span class="reference-tag">Fotos del hostal</span>
         </div>
-        <div class="carousel">
+        <div class="carousel" role="group" aria-roledescription="carrusel" aria-label="Fotos de Casa Huilo">
           <img
             class="carousel-image"
-            src="${photos[0].src}"
-            alt="${photos[0].alt}"
+            src="${escapeHtml(photos[0].src)}"
+            alt="${escapeHtml(photos[0].alt)}"
           />
           <button class="carousel-control previous" type="button" aria-label="Foto anterior">‹</button>
           <button class="carousel-control next" type="button" aria-label="Foto siguiente">›</button>
         </div>
-        <p class="carousel-caption">${photos[0].caption}</p>
+        <p class="carousel-caption" aria-live="polite">${escapeHtml(photos[0].caption)}</p>
         <div class="carousel-footer">
           <div class="carousel-dots" aria-label="Seleccionar foto">
-            ${photos.map((_, index) => `<button class="carousel-dot${index === 0 ? " is-active" : ""}" type="button" aria-label="Mostrar foto ${index + 1}" aria-pressed="${index === 0}" data-slide="${index}"></button>`).join("")}
+            ${photos
+              .map(
+                (_, index) =>
+                  `<button class="carousel-dot${index === 0 ? " is-active" : ""}" type="button" aria-label="Mostrar foto ${index + 1}" aria-pressed="${index === 0}" data-slide="${index}"></button>`
+              )
+              .join("")}
           </div>
-          <span class="carousel-count" aria-live="polite">01 / 03</span>
+          <span class="carousel-count" aria-live="polite">01 / ${totalCount}</span>
         </div>
       </section>
 
@@ -72,7 +133,7 @@ document.querySelector("#app").innerHTML = `
           </div>
           <span class="map-pin" aria-hidden="true">⌖</span>
         </div>
-        <p class="panel-note">Ubicación indicada para Casa Huilo.</p>
+        <p class="panel-note">${escapeHtml(content.locationNote)}</p>
         <iframe
           class="map-frame"
           title="Mapa de Casa Huilo"
@@ -83,13 +144,13 @@ document.querySelector("#app").innerHTML = `
         <div class="map-actions" aria-label="Abrir ubicación de Casa Huilo">
           <a
             class="map-action google-map-link"
-            href="https://maps.app.goo.gl/hPSwc15GGVJUstCE9"
+            href="${escapeHtml(safeUrl(content.googleMapsUrl, defaultCasaHuilo.googleMapsUrl))}"
             target="_blank"
             rel="noreferrer"
           >Google Maps <span aria-hidden="true">↗</span></a>
           <a
             class="map-action waze-map-link"
-            href="https://waze.com/ul?ll=-39.8270494%2C-71.9800103&navigate=yes"
+            href="${escapeHtml(safeUrl(content.wazeUrl, defaultCasaHuilo.wazeUrl))}"
             target="_blank"
             rel="noreferrer"
           >Waze <span aria-hidden="true">↗</span></a>
@@ -110,42 +171,29 @@ document.querySelector("#app").innerHTML = `
         </div>
         <div class="room-tabs" role="tablist" aria-label="Servicios y habitaciones">
           <button class="room-tab" id="room-tab-services" type="button" role="tab" aria-selected="true" aria-controls="room-panel-services" tabindex="0">Servicios</button>
-          <button class="room-tab" id="room-tab-1" type="button" role="tab" aria-selected="false" aria-controls="room-panel-1" tabindex="-1">Hab. 1</button>
-          <button class="room-tab" id="room-tab-2" type="button" role="tab" aria-selected="false" aria-controls="room-panel-2" tabindex="-1">Hab. 2</button>
-          <button class="room-tab" id="room-tab-3" type="button" role="tab" aria-selected="false" aria-controls="room-panel-3" tabindex="-1">Hab. 3</button>
-          <button class="room-tab" id="room-tab-4" type="button" role="tab" aria-selected="false" aria-controls="room-panel-4" tabindex="-1">Hab. 4</button>
+          ${rooms
+            .map(
+              (room, index) =>
+                `<button class="room-tab" id="room-tab-${index + 1}" type="button" role="tab" aria-selected="false" aria-controls="room-panel-${index + 1}" tabindex="-1">${escapeHtml(room.tabLabel)}</button>`
+            )
+            .join("")}
         </div>
         <div class="room-tabpanel" id="room-panel-services" role="tabpanel" aria-labelledby="room-tab-services" tabindex="0">
-          <p class="panel-note">Servicios incluidos con todas las habitaciones.</p>
+          <p class="panel-note">${escapeHtml(content.servicesNote)}</p>
           <ul class="amenity-list">
-            <li>Desayuno</li>
-            <li>Estacionamiento</li>
-            <li>Wi-Fi</li>
-            <li>Toallas</li>
-            <li>Hervidor</li>
-            <li>Calefacción</li>
-            <li>Vasos</li>
+            ${services.map((service) => `<li>${escapeHtml(service)}</li>`).join("")}
           </ul>
         </div>
-        <div class="room-tabpanel" id="room-panel-1" role="tabpanel" aria-labelledby="room-tab-1" tabindex="0" hidden>
-          <h3 class="room-panel-title">Habitación 1</h3>
-          <p class="room-description">Cama matrimonial (2 plazas).</p>
-        </div>
-        <div class="room-tabpanel" id="room-panel-2" role="tabpanel" aria-labelledby="room-tab-2" tabindex="0" hidden>
-          <h3 class="room-panel-title">Habitación 2</h3>
-          <p class="room-description">Cama matrimonial king + cama individual.</p>
-          <p class="room-note">La cama king se puede separar y dejar como dos camas individuales.</p>
-        </div>
-        <div class="room-tabpanel" id="room-panel-3" role="tabpanel" aria-labelledby="room-tab-3" tabindex="0" hidden>
-          <h3 class="room-panel-title">Habitación 3</h3>
-          <p class="room-description">Cama king matrimonial.</p>
-          <p class="room-note">Se puede separar y dejar como dos camas individuales.</p>
-        </div>
-        <div class="room-tabpanel" id="room-panel-4" role="tabpanel" aria-labelledby="room-tab-4" tabindex="0" hidden>
-          <h3 class="room-panel-title">Habitación 4</h3>
-          <p class="room-description">Cama king matrimonial.</p>
-          <p class="room-note">Se puede separar y dejar como dos camas individuales.</p>
-        </div>
+        ${rooms
+          .map(
+            (room, index) => `
+        <div class="room-tabpanel" id="room-panel-${index + 1}" role="tabpanel" aria-labelledby="room-tab-${index + 1}" tabindex="0" hidden>
+          <h3 class="room-panel-title">${escapeHtml(room.title)}</h3>
+          <p class="room-description">${escapeHtml(room.description)}</p>
+          ${room.note ? `<p class="room-note">${escapeHtml(room.note)}</p>` : ""}
+        </div>`
+          )
+          .join("")}
       </section>
 
       <section class="panel contact-panel" id="contacto" aria-labelledby="contact-title">
@@ -156,7 +204,7 @@ document.querySelector("#app").innerHTML = `
           </div>
           <span class="panel-icon" aria-hidden="true">↗</span>
         </div>
-        <p class="panel-note">Escríbenos por WhatsApp o síguenos en Instagram.</p>
+        <p class="panel-note">${escapeHtml(content.contactNote)}</p>
         <ul class="info-list contact-list">
           <li>
             <span>
@@ -166,7 +214,7 @@ document.querySelector("#app").innerHTML = `
               </svg>
               WhatsApp
             </span>
-            <a class="contact-value" href="https://wa.me/56956384092" target="_blank" rel="noreferrer">+56 9 5638 4092</a>
+            <a class="contact-value" href="${escapeHtml(safeUrl(content.whatsappLink, defaultCasaHuilo.whatsappLink))}" target="_blank" rel="noreferrer">${escapeHtml(content.whatsappNumber)}</a>
           </li>
           <li>
             <span>
@@ -177,8 +225,8 @@ document.querySelector("#app").innerHTML = `
               </svg>
               Instagram
             </span>
-            <a class="contact-value" href="https://www.instagram.com/casa_huilo/" target="_blank" rel="noreferrer">@casa_huilo</a>
-          </li>
+            <a class="contact-value" href="${escapeHtml(safeUrl(content.instagramUrl, defaultCasaHuilo.instagramUrl))}" target="_blank" rel="noreferrer">${escapeHtml(content.instagramHandle)}</a>
+          </li>${emailItem}
         </ul>
       </section>
     </section>
@@ -186,23 +234,52 @@ document.querySelector("#app").innerHTML = `
     <section class="gallery-section" id="galeria" aria-labelledby="gallery-title">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">Momentos para recordar</p>
-          <h2 id="gallery-title">Galería</h2>
+          <p class="eyebrow">${escapeHtml(content.galleryEyebrow)}</p>
+          <h2 id="gallery-title">${escapeHtml(content.galleryTitle)}</h2>
         </div>
-        <span class="reference-tag">Fotos del hostal · videos por agregar</span>
+        <span class="reference-tag">${videos.length > 0 ? "Fotos y videos del hostal" : "Fotos del hostal · videos por agregar"}</span>
       </div>
       <div class="gallery-grid">
-        ${photos.map((photo) => `
+        ${photos
+          .map(
+            (photo) => `
           <figure class="gallery-item">
-            <img src="${photo.src}" alt="${photo.alt}" loading="lazy" />
-            <figcaption>${photo.caption}</figcaption>
-          </figure>
-        `).join("")}
-        <div class="video-placeholder">
+            <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt)}" loading="lazy" />
+            <figcaption>${escapeHtml(photo.caption)}</figcaption>
+          </figure>`
+          )
+          .join("")}
+        ${
+          videos.length > 0
+            ? videos
+                .map((video) => {
+                  const mediaHtml = video.fileUrl
+                    ? `<video class="gallery-video-player" controls playsinline preload="metadata"${video.poster ? ` poster="${escapeHtml(video.poster)}"` : ""}>
+                        <source src="${escapeHtml(video.fileUrl)}"${video.mimeType ? ` type="${escapeHtml(video.mimeType)}"` : ""} />
+                        Tu navegador no soporta la reproducción de video.
+                      </video>`
+                    : `<div class="video-embed">
+                        <iframe
+                          src="${escapeHtml(video.embedUrl)}"
+                          title="${escapeHtml(video.title || "Video de Casa Huilo")}"
+                          loading="lazy"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowfullscreen
+                        ></iframe>
+                      </div>`;
+                  return `
+          <figure class="gallery-item gallery-video">
+            ${mediaHtml}
+            ${video.title ? `<figcaption>${escapeHtml(video.title)}</figcaption>` : ""}
+          </figure>`;
+                })
+                .join("")
+            : `<div class="video-placeholder">
           <span class="video-icon" aria-hidden="true">▶</span>
           <strong>Videos de Casa Huilo</strong>
           <span>Espacio para agregar videos</span>
-        </div>
+        </div>`
+        }
       </div>
     </section>
   </main>
@@ -217,73 +294,78 @@ document.querySelector("#app").innerHTML = `
   </a>
 
   <footer class="site-footer">
-    <span>Casa Huilo</span>
-    <span>Un espacio para disfrutar la naturaleza.</span>
+    <span>${escapeHtml(content.title)}</span>
+    <span>${escapeHtml(content.footerTagline)}</span>
   </footer>
 `;
 
-const image = document.querySelector(".carousel-image");
-const caption = document.querySelector(".carousel-caption");
-const count = document.querySelector(".carousel-count");
-const dots = [...document.querySelectorAll(".carousel-dot")];
-let currentPhoto = 0;
+  initCarousel({
+    container: document.querySelector(".carousel"),
+    image: document.querySelector(".carousel-image"),
+    caption: document.querySelector(".carousel-caption"),
+    count: document.querySelector(".carousel-count"),
+    prevButton: document.querySelector(".previous"),
+    nextButton: document.querySelector(".next"),
+    dots: [...document.querySelectorAll(".carousel-dot")],
+    photos,
+  });
 
-function showPhoto(index) {
-  currentPhoto = (index + photos.length) % photos.length;
-  image.src = photos[currentPhoto].src;
-  image.alt = photos[currentPhoto].alt;
-  caption.textContent = photos[currentPhoto].caption;
-  count.textContent = `${String(currentPhoto + 1).padStart(2, "0")} / ${String(photos.length).padStart(2, "0")}`;
+  const roomTabs = [...document.querySelectorAll(".room-tab")];
+  const roomPanels = [...document.querySelectorAll(".room-tabpanel")];
 
-  dots.forEach((dot, dotIndex) => {
-    const isActive = dotIndex === currentPhoto;
-    dot.classList.toggle("is-active", isActive);
-    dot.setAttribute("aria-pressed", String(isActive));
+  function selectRoomTab(tab, moveFocus = false) {
+    roomTabs.forEach((roomTab) => {
+      const isSelected = roomTab === tab;
+      roomTab.setAttribute("aria-selected", String(isSelected));
+      roomTab.tabIndex = isSelected ? 0 : -1;
+    });
+
+    roomPanels.forEach((panel) => {
+      panel.hidden = panel.id !== tab.getAttribute("aria-controls");
+    });
+
+    if (moveFocus) {
+      tab.focus();
+    }
+  }
+
+  roomTabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => selectRoomTab(tab));
+    tab.addEventListener("keydown", (event) => {
+      let nextIndex;
+      if (event.key === "ArrowRight") {
+        nextIndex = (index + 1) % roomTabs.length;
+      } else if (event.key === "ArrowLeft") {
+        nextIndex = (index - 1 + roomTabs.length) % roomTabs.length;
+      } else if (event.key === "Home") {
+        nextIndex = 0;
+      } else if (event.key === "End") {
+        nextIndex = roomTabs.length - 1;
+      } else {
+        return;
+      }
+
+      event.preventDefault();
+      selectRoomTab(roomTabs[nextIndex], true);
+    });
   });
 }
 
-document.querySelector(".previous").addEventListener("click", () => showPhoto(currentPhoto - 1));
-document.querySelector(".next").addEventListener("click", () => showPhoto(currentPhoto + 1));
-dots.forEach((dot) => {
-  dot.addEventListener("click", () => showPhoto(Number(dot.dataset.slide)));
-});
+async function init() {
+  const cached = getCachedSingleton("casaHuilo");
+  let lastRenderedSignature = "";
 
-const roomTabs = [...document.querySelectorAll(".room-tab")];
-const roomPanels = [...document.querySelectorAll(".room-tabpanel")];
+  if (cached) {
+    lastRenderedSignature = JSON.stringify(cached);
+    renderApp(mergeCasaHuiloContent(cached));
+  }
 
-function selectRoomTab(tab, moveFocus = false) {
-  roomTabs.forEach((roomTab) => {
-    const isSelected = roomTab === tab;
-    roomTab.setAttribute("aria-selected", String(isSelected));
-    roomTab.tabIndex = isSelected ? 0 : -1;
-  });
+  const remote = await fetchSingleton("casaHuilo");
+  const remoteSignature = remote ? JSON.stringify(remote) : "";
 
-  roomPanels.forEach((panel) => {
-    panel.hidden = panel.id !== tab.getAttribute("aria-controls");
-  });
-
-  if (moveFocus) {
-    tab.focus();
+  if (!cached || (remote && remoteSignature !== lastRenderedSignature)) {
+    renderApp(mergeCasaHuiloContent(remote));
   }
 }
 
-roomTabs.forEach((tab, index) => {
-  tab.addEventListener("click", () => selectRoomTab(tab));
-  tab.addEventListener("keydown", (event) => {
-    let nextIndex;
-    if (event.key === "ArrowRight") {
-      nextIndex = (index + 1) % roomTabs.length;
-    } else if (event.key === "ArrowLeft") {
-      nextIndex = (index - 1 + roomTabs.length) % roomTabs.length;
-    } else if (event.key === "Home") {
-      nextIndex = 0;
-    } else if (event.key === "End") {
-      nextIndex = roomTabs.length - 1;
-    } else {
-      return;
-    }
-
-    event.preventDefault();
-    selectRoomTab(roomTabs[nextIndex], true);
-  });
-});
+init();
